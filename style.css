@@ -109,3 +109,30 @@ h3{font-size:18px}
 .hero:not(:has(.word)){background-size:48% auto}
 .outline svg{display:none}
 }
+.filters,.tokens,.keyboard>div{display:flex;flex-wrap:wrap;gap:8px}
+.filters select{margin-bottom:4px}
+.mode,.wide,.keyboard,.tokens,#spell,.feedback{width:100%}
+.mode{padding:16px;text-align:left;justify-content:space-between;margin-top:12px;font-size:18px;background:#faf9ff}
+.mode svg{color:var(--purple)}
+.mode em{display:block;margin-top:6px;font-size:15px;line-height:1.4}
+.sub{margin-top:28px}
+.prompt{font-size:26px}
+#spell{padding:12px;border:2px solid #c4b3ed;border-radius:14px;font-size:24px}
+.keyboard{margin-top:12px}
+.keyboard>div{flex-wrap:nowrap;gap:4px;margin-top:6px;justify-content:center}
+.keyboard button{padding:0;flex:1;min-width:0;max-width:52px;font-size:19px;border-radius:8px}
+.feedback,.assembled{margin:20px 0;padding:16px;background:var(--light);border-radius:14px;min-height:74px}
+.feedback .phrase{border:0;overflow-wrap:anywhere}
+.tokens button:disabled{opacity:.35}
+@media(max-width:1050px) and (min-width:781px){
+nav button{gap:4px;padding:0 7px}
+nav{gap:0}
+nav svg{display:none}
+}
+@media(max-width:420px){
+nav button{font-size:12px;min-width:0;letter-spacing:-.25px}
+.keyboard>div{gap:2px}
+.keyboard button{font-size:16px}
+.choices button{padding:10px 5px}
+}
+.feedback p{overflow-wrap:anywhere;margin:0 0 10px}

@@ -23,3 +23,11 @@ Russisch für Menschen, die Slowakisch und Tschechisch sprechen. Die Erklärunge
 In data.js stehen die Lerninhalte. Bei neuen Themen mindestens vier eindeutige Antwortmöglichkeiten vorsehen. Nur vertrauenswürdige Inhalte übernehmen, da die App die Texte als HTML einsetzt.
 
 Lizenz MIT
+
+## Üben
+
+Unter „Üben“ gibt es vier Trainingsarten. Übersetzen und Schreiben verwenden Deutsch, Slowakisch oder Tschechisch als Ausgangssprache. Für Schreibaufgaben stehen Einzelwörter und eine kyrillische Bildschirmtastatur bereit. Großschreibung und Betonungszeichen sind optional, е und ё bleiben verschieden.
+
+Satzbau trainiert den genauen Wortlaut der Lesetexte. Andere Wortstellungen können ebenfalls grammatisch richtig sein. Lückentexte erklären die gesuchte Form nach der Antwort. Fehler lassen sich am Rundenende wiederholen. Die laufende Runde endet beim Neuladen.
+
+Weitere Themen, Lesetexte und Dialoge stehen in extra.js. Die Übungen und Grammatikaufgaben stehen in practice.js.

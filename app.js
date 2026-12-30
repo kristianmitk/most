@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const tabs=['Alphabet','Wörter','Lesen','Sprechen']
+const tabs=['Alphabet','Wörter','Lesen','Sprechen','Üben']
 const paths=[
 'M3 18 8 5l5 13M5 13h6m10 5v-7a4 4 0 1 0 0 4',
 'M5 4h14v16H5zM9 4v16m3-11h4m-4 4h3',
@@ -24,17 +24,36 @@ function save(id){
  try{localStorage.most=JSON.stringify(state)}catch{notify('Speichern blockiert. Dein Fortschritt bleibt nur bis zum Neuladen.')}
  $('#progress').innerHTML=icon(8)+' Tagesziel <b>'+state.done.length+' / 10</b>'
 }
+// Browser können die Stimmen erst nach dem Laden der Seite bereitstellen.
+const synth=window.speechSynthesis
+synth?.getVoices()
+let speechId=0
 function speak(text,rate=.85){
- const warn=()=>notify('Keine russische Stimme verfügbar. Prüfe die Sprachausgabe deines Geräts.')
- if(!window.speechSynthesis)return warn()
- speechSynthesis.cancel()
+ if(!synth||!window.SpeechSynthesisUtterance)return notify('Dieser Browser unterstützt keine Sprachausgabe.')
+ const id=++speechId
+ synth.cancel()
+ const voices=synth.getVoices().filter(v=>/^ru(?:[-_]|$)/i.test(v.lang))
+ const play=index=>{
+ if(id!==speechId)return
  const u=new SpeechSynthesisUtterance(text.replaceAll('́',''))
  u.lang='ru-RU'
- const voice=speechSynthesis.getVoices().find(v=>/^ru[-_]/i.test(v.lang))
- if(voice)u.voice=voice
+ if(voices[index])u.voice=voices[index]
  u.rate=rate
- u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))warn()}
- speechSynthesis.speak(u)
+ u.onerror=e=>{
+ if(id!==speechId||['interrupted','canceled'].includes(e.error))return
+ if(index+1<voices.length)return play(index+1)
+ const messages={
+ 'language-unavailable':'Russisch fehlt in der Sprachausgabe. Installiere eine russische Stimme im Betriebssystem.',
+ 'voice-unavailable':'Die russische Stimme ist nicht verfügbar. Prüfe die installierten Stimmen.',
+ 'network':'Die Online-Stimme ist nicht erreichbar. Prüfe die Verbindung.',
+ 'not-allowed':'Der Browser blockiert die Wiedergabe. Prüfe die Website-Berechtigungen.',
+ 'audio-busy':'Die Audioausgabe ist belegt. Versuche es erneut.'
+ }
+ notify(messages[e.error]||('Sprachausgabe fehlgeschlagen ('+e.error+'). '+(voices.length?'Versuche einen anderen Browser.':'Der Browser meldet keine russische Stimme.')))
+ }
+ synth.speak(u)
+ }
+ play(0)
 }
 function audio(text){return `<button class="audio" aria-label="Russisch anhören" data-say="${text}">${icon(4)}</button>`}
 function list(){
@@ -80,7 +99,16 @@ function card(row,i,n){
 }
 function render(){
  save()
- $('nav').innerHTML=tabs.map((name,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}">${icon(i)}${name}</button>`).join('')
+ $('nav').innerHTML=tabs.map((name,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}">${icon(i===4?7:i)}${name}</button>`).join('')
+ if(tab===4){
+ $('main').innerHTML='<div class="intro"><div><small>Russisch · Training</small><h1>Üben</h1></div></div>'+practice()
+ if(round?.checked&&!round.ok&&round.input&&[1,2].includes(round.mode)&&$('.feedback')){
+ const attempt=document.createElement('p')
+ attempt.textContent='Deine Antwort: '+round.input
+ $('.feedback').prepend(attempt)
+ }
+ return
+ }
  const all=list(),i=state.positions[tab],row=all[i],n=all.length,count=all.filter(known).length
  const title=['Das kyrillische Alphabet','Dein Wortschatz','Kurze Texte','Dialoge zum Mitsprechen'][tab]
  let html=`<div class="intro"><div><small>Russisch · ${['Buchstaben','Grundwortschatz','Leseübungen','Aussprache'][tab]}</small>
@@ -119,10 +147,24 @@ function mark(row){
 document.onclick=e=>{
  const button=e.target.closest('button')
  if(!button)return
- const d=button.dataset,i=state.positions[tab],row=list()[i]
+ const d=button.dataset,i=state.positions[tab],row=list()?.[i]
  if(d.say)return speak(d.say,d.slow?0.6:0.85)
- window.speechSynthesis?.cancel()
+ speechId++;synth?.cancel()
  if(d.tab!==undefined){tab=+d.tab;quiz=null;show=false}
+ else if(tab===4){
+ if(d.letter){
+ const field=$('#spell')
+ let {selectionStart:start,selectionEnd:end}=field
+ if(d.letter==='⌫'&&start===end)start=Math.max(0,start-1)
+ field.setRangeText(d.letter==='⌫'?'':d.letter,start,end,'end')
+ return
+ }
+ drill(d)
+ if(d.drill==='check'&&!round.checked)return
+ render()
+ if(d.drill==='next'||d.mode!==undefined)window.scrollTo(0,0)
+ return
+ }
  if(d.index!==undefined)select(+d.index)
  if(d.answer!==undefined){
  quiz.answer=quiz.options[+d.answer]
@@ -141,10 +183,18 @@ document.onclick=e=>{
  render()
  if(d.index!==undefined||d.tab!==undefined||d.action==='mark'||d.action==='next')window.scrollTo(0,0)
 }
+document.onkeydown=e=>{
+ if(e.key==='Enter'&&e.target.id==='spell'&&!e.isComposing)$('[data-drill=check]').click()
+}
 document.onchange=e=>{
+ if(tab===4){
+ if(e.target.id==='language')language=+e.target.value
+ if(e.target.id==='topic')topic=e.target.value
+ return
+ }
  if(tab===1){state.topic=e.target.value;select(0)}
  else select(+e.target.value)
- window.speechSynthesis?.cancel()
+ speechId++;synth?.cancel()
  render()
 }
 render()
