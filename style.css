@@ -136,3 +136,7 @@ nav button{font-size:12px;min-width:0;letter-spacing:-.25px}
 .choices button{padding:10px 5px}
 }
 .feedback p{overflow-wrap:anywhere;margin:0 0 10px}
+.training button{font-size:20px;line-height:1.4}
+.prompt{overflow-wrap:anywhere;max-width:100%}
+.prompt+.audio{margin-top:12px}
+@media(max-width:540px){.choices.training{grid-template-columns:1fr}}

@@ -26,8 +26,12 @@ Lizenz MIT
 
 ## Üben
 
-Unter „Üben“ gibt es vier Trainingsarten. Übersetzen und Schreiben verwenden Deutsch, Slowakisch oder Tschechisch als Ausgangssprache. Für Schreibaufgaben stehen Einzelwörter und eine kyrillische Bildschirmtastatur bereit. Großschreibung und Betonungszeichen sind optional, е und ё bleiben verschieden.
+Unter „Üben“ gibt es acht Trainingsarten. Übersetzen und Schreiben verwenden Deutsch, Slowakisch oder Tschechisch als Ausgangssprache. Für Schreibaufgaben stehen Einzelwörter und eine kyrillische Bildschirmtastatur bereit. Großschreibung und Betonungszeichen sind optional, е und ё bleiben verschieden.
 
 Satzbau trainiert den genauen Wortlaut der Lesetexte. Andere Wortstellungen können ebenfalls grammatisch richtig sein. Lückentexte erklären die gesuchte Form nach der Antwort. Fehler lassen sich am Rundenende wiederholen. Die laufende Runde endet beim Neuladen.
 
-Weitere Themen, Lesetexte und Dialoge stehen in extra.js. Die Übungen und Grammatikaufgaben stehen in practice.js.
+Weitere Themen, Lesetexte und Dialoge stehen in extra.js. Die Übungen und Grammatikaufgaben stehen in practice.js und challenges.js.
+
+Die weiteren Trainingsarten umfassen passende Gesprächsantworten, fehlende kyrillische Buchstaben mit slowakischen und tschechischen Hinweisen, Wortbetonung und die Zahlen 0 bis 99. Die Betonungsübung bewertet den geschriebenen Akzent. Die synthetische Stimme kann davon abweichen.
+
+Pro Übungsart merkt sich Most im Browser, welche Aufgaben schon beantwortet wurden. Erst wenn alle Aufgaben der Auswahl bearbeitet wurden, beginnt ein neuer Durchgang. Mit `node practice.test.cjs` lassen sich Auswertung und Wiederholung der Auswahlaufgaben ohne zusätzliche Pakete prüfen.

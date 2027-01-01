@@ -132,7 +132,7 @@ const words = Object.entries({
 пить|trinken|piť|pít
 люби́ть|lieben|ľúbiť|milovat
 рабо́тать|arbeiten|pracovať|pracovat`,
-'Falsche Freunde':`по́зор|Schande|hanba|ostuda
+'Falsche Freunde':`позо́р|Schande|hanba|ostuda
 чёрствый|altbacken|stvrdnutý|okoralý
 кра́сный|rot|červený|červený
 живо́т|Bauch|brucho|břicho
@@ -157,7 +157,7 @@ const dialogs = [
 ]
 
 const traps={
- 'по́зор':'Pozor! heißt „Achtung!“. Auf Russisch sagst du Осторо́жно!',
+ 'позо́р':'Pozor! heißt „Achtung!“. Auf Russisch sagst du Осторо́жно!',
  'чёрствый':'Čerstvý bedeutet „frisch“. Auf Russisch heißt das све́жий.',
  'кра́сный':'Krásny und krásný bedeuten „schön“. Das russische Wort dafür ist краси́вый.',
  'живо́т':'Život bedeutet „Leben“. Das heißt auf Russisch жизнь.',

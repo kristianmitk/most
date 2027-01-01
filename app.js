@@ -11,6 +11,7 @@ const paths=[
 function icon(i){return `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>`}
 let state={positions:[0,0,0,0],known:[],topic:'Alle Themen',day:'',done:[]}
 try{Object.assign(state,JSON.parse(localStorage.most||'{}'))}catch{}
+state.known=state.known.map(id=>id.replace('по́зор','позо́р'))
 let tab=0,quiz=null,show=false,timer
 function notify(msg){
  $('#notice').textContent=msg
@@ -189,7 +190,7 @@ document.onkeydown=e=>{
 document.onchange=e=>{
  if(tab===4){
  if(e.target.id==='language')language=+e.target.value
- if(e.target.id==='topic')topic=e.target.value
+ if(e.target.id==='topic'){topic=e.target.value;render()}
  return
  }
  if(tab===1){state.topic=e.target.value;select(0)}

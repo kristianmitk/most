@@ -24,7 +24,11 @@ const modes=[
  ['Übersetzen','Wähle das passende russische Wort.'],
  ['Schreiben','Tippe ein Wort in kyrillischer Schrift.'],
  ['Satzbau','Setze Sätze aus den Lesetexten zusammen.'],
- ['Lückentext','Übe Verbformen, Fälle und Endungen.']
+ ['Lückentext','Übe Verbformen, Fälle und Endungen.'],
+ ['Im Gespräch','Wähle die passende Antwort auf eine Frage.'],
+ ['Buchstaben','Ergänze den fehlenden Buchstaben mit Hilfe von SK und CZ.'],
+ ['Betonung','Welche Silbe wird betont?'],
+ ['Zahlen','Lies und erkenne Zahlen von 0 bis 99.']
 ]
 const clean=s=>s.toLowerCase().replaceAll('́','').trim()
 const sentences=lessons.flatMap(l=>l.slice(2,-1).map(pair=>pair.split('|')))
@@ -37,26 +41,40 @@ function practiceMenu(){
  <p>Wähle die Sprache für die Aufgaben und dein Thema.</p>
  <div class="filters"><select aria-label="Ausgangssprache" id="language">${['Deutsch','Slowakisch','Tschechisch'].map((l,i)=>`<option value="${i+1}" ${language===i+1?'selected':''}>${l}</option>`).join('')}</select>
  <select aria-label="Trainingsthema" id="topic">${options.map(t=>`<option ${topic===t?'selected':''}>${t}</option>`).join('')}</select></div>
- ${modes.map(([title,desc],i)=>`${i===2?'<h3 class="sub">Sätze und Grammatik</h3>':''}<button class="mode" data-mode="${i}"><span>${title}<em>${desc}</em></span>${icon(5)}</button>`).join('')}
- <p>Bis zu zehn Aufgaben pro Runde. Am Ende kannst du Fehler gezielt wiederholen.</p></section>`
+ ${modes.map(([title,desc],i)=>`${i===2?'<h3 class="sub">Sätze und Gespräche</h3>':i===5?'<h3 class="sub">Lesen und Aussprache</h3>':''}<button class="mode" data-mode="${i}"><span>${title} · ${challengePool(i).length}<em>${desc}</em></span>${icon(5)}</button>`).join('')}
+ <p>Bis zu zehn Aufgaben pro Runde. Noch ungesehene Aufgaben kommen zuerst. Am Ende kannst du Fehler gezielt wiederholen.</p></section>`
+}
+function challengePool(mode){
+ if(mode>=2)return [sentences,[...gaps,...moreGaps],replies,letters,stress,numbers][mode-2]
+ return words.filter(w=>
+ (topic==='Alle Themen'||topic===w[4])&&(mode!==1||/^[а-яё]+$/.test(clean(w[0]))))
+}
+function solution(mode,row){
+ if(mode===3||mode===5)return row[0].replace('___',row[1])
+ return mode>=4?row[1]:row[0]
+}
+function practiceId(mode,row){
+ return mode===5?solution(mode,row):row[0]
 }
 function begin(mode,retry){
- const pool=mode===3?gaps:mode===2?sentences:words.filter(w=>
- (topic==='Alle Themen'||topic===w[4])&&(mode!==1||/^[а-яё]+$/.test(clean(w[0]))))
- round={mode,pool,queue:retry||shuffled(pool).slice(0,10),index:0,errors:[]}
+ const pool=challengePool(mode)
+ const seen=state.seen?.[mode]||[]
+ const fresh=pool.filter(row=>!seen.includes(practiceId(mode,row)))
+ const queue=retry||shuffled(fresh.length?fresh:pool).slice(0,10)
+ round={mode,pool,queue,reset:!retry&&!fresh.length,index:0,errors:[]}
  prepare()
 }
 function prepare(){
  const r=round,row=r.queue[r.index]
  if(!row)return
  r.input='';r.checked=false;r.parts=[];r.row=row
- r.correct=row[r.mode===3?1:0]
+ r.correct=row[r.mode>=3?1:0]
  if(r.mode===0){
  const others=r.pool.filter(w=>w[language]!==row[language])
  r.options=shuffled([row,...shuffled(others).slice(0,3)]).map(w=>w[0])
  }else if(r.mode===2){
  r.options=shuffled(row[0].split(' '))
- }else if(r.mode===3)r.options=shuffled(row.slice(1,4))
+ }else if(r.mode>=3)r.options=shuffled(row.slice(1,4))
 }
 function practice(){
  if(!round)return practiceMenu()
@@ -64,15 +82,18 @@ function practice(){
  const total=queue.length
  if(index===total)return `<section class="lesson"><small>Runde beendet</small>
  <h2>${total-errors.length} von ${total} richtig</h2>
- ${errors.map(w=>`<div class="phrase"><b>${mode===3?w[0].replace('___',w[1]):w[0]}</b> ${mode===3?'':w[1]}</div>`).join('')}
+ ${errors.map(w=>`<div class="phrase"><b>${solution(mode,w)}</b> ${mode===4?w[0]:mode<3?w[1]:''}</div>`).join('')}
  <div class="tools">${errors.length?'<button class="primary" data-drill="retry">Fehler wiederholen</button>':''}
  <button data-mode="${mode}">Neue Runde</button><button data-drill="exit">Zur Übersicht</button></div></section>`
  const prompt=mode<2?row[language]:mode===2?row[1]:row[0]
  let html=`<section class="lesson"><div class="line wide"><small>${modes[mode][0]} · ${index+1} / ${total}</small>
  <button data-drill="exit">Beenden</button></div><progress value="${index}" max="${total}"></progress>
  <h3 class="prompt">${prompt}</h3>`
- if(mode===0||mode===3){
- html+=`<div class="choices">${options.map((o,i)=>`<button lang="ru" data-option="${i}" ${checked?`disabled class="${o===correct?'right':o===input?'wrong':''}"`:''}>${o}</button>`).join('')}</div>`
+ if(mode===4)html+=audio(prompt)
+ if(mode===5)html+=`<p>SK · ${row[5]}　 CZ · ${row[6]}</p>`
+ if(mode===6)html+=`<p>${words.find(w=>w[0]===correct)[1]} · Welche Silbe ist betont?</p>`
+ if(mode===0||mode>=3){
+ html+=`<div class="choices ${mode>=4?'training':''}">${options.map((o,i)=>`<button lang="ru" data-option="${i}" ${checked?`disabled class="${o===correct?'right':o===input?'wrong':''}"`:''}>${o}</button>`).join('')}</div>`
  }else if(!checked){
  if(mode===1){
  html+=`<p>Ohne Betonungszeichen. Achte auf е und ё.</p>
@@ -86,10 +107,11 @@ function practice(){
  html+='<div class="tools"><button class="primary" data-drill="check">Prüfen</button><button data-drill="skip">Lösung zeigen</button></div>'
  }
  if(checked){
- const solution=mode===3?row[0].replace('___',correct):correct
+ const result=solution(mode,row)
+ const explanation=mode===6?'Betont ist Silbe '+correct.split('́')[0].match(/[аеиоуыэюя]/g).length+'. Sprich das Wort laut nach.':mode>=3?row[4]:mode===2?row[1]:row[1]+' · SK '+row[2]+' · CZ '+row[3]
  html+=`<div class="feedback" role="status"><b>${round.ok?'Richtig!':mode===2?'So steht es im Lesetext':'Zum Wiederholen'}</b>
- <div class="phrase">${audio(solution)}<h3 lang="ru">${solution}</h3></div>
- ${mode===3?row[4]:mode===2?row[1]:row[1]+' · SK '+row[2]+' · CZ '+row[3]}</div>
+ <div class="phrase">${audio(result)}<h3 lang="ru">${result}</h3></div>
+ ${explanation}</div>
  <button class="primary" data-drill="next">${index+1===total?'Ergebnis':'Weiter'} ${icon(5)}</button>`
  }
  return html+'</section>'
@@ -110,7 +132,16 @@ function drill(d){
  if(!r.input.trim()||(r.mode===2&&r.parts.length!==r.options.length))return notify('Vervollständige zuerst deine Antwort.')
  }else if(d.drill!=='skip')return
  r.checked=true
- r.ok=clean(r.input)===clean(r.correct)
- if(r.ok)save('practice-'+r.mode+r.row[0])
- else r.errors.push(r.row)
+ r.ok=r.mode===6?r.input===r.correct:clean(r.input)===clean(r.correct)
+ state.seen??={}
+ const seen=state.seen[r.mode]??=[]
+ const id=practiceId(r.mode,r.row)
+ if(r.reset){
+ const ids=new Set(r.pool.map(row=>practiceId(r.mode,row)))
+ state.seen[r.mode]=seen.filter(key=>!ids.has(key))
+ r.reset=false
+ }
+ if(!state.seen[r.mode].includes(id))state.seen[r.mode].push(id)
+ if(r.ok)save('practice-'+r.mode+id)
+ else {r.errors.push(r.row);save()}
 }
